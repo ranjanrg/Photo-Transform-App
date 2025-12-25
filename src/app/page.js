@@ -3,8 +3,8 @@
 import { useState, useRef, useCallback } from "react";
 
 const PROMPTS = [
-  { id: "solo", label: "SOLO", icon: "👤" },
-  { id: "family-friends", label: "Family & Friends", icon: "👨‍👩‍👧‍👦" },
+  { id: "pencil", label: "Pencil Sketch", icon: "✏️" },
+  { id: "pen", label: "Pen Sketch", icon: "🖊️" },
 ];
 
 export default function Home() {
@@ -14,7 +14,7 @@ export default function Home() {
   const [selectedPrompt, setSelectedPrompt] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDemo, setIsDemo] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("+91");
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);

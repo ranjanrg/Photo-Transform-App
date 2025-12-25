@@ -3,6 +3,15 @@ import { NextResponse } from "next/server";
 
 const DEMO_MODE = !process.env.GEMINI_API_KEY;
 
+// Prompts for different sketch types
+const PROMPTS = {
+  pencil: `Create a photo-style line drawing / pencil sketch of the faces identical to the uploaded reference image — keep every facial feature, proportion, and expression exactly the same.
+Use black and gray pencil tones with intricate, fine line detailing, drawn on a notebook-page style background.`,
+  
+  pen: `Create a photo-style line drawing / ink sketch of the faces identical to the uploaded reference image — keep every facial feature, proportion, and expression exactly the same.
+Use blue and white ink tones with intricate, fine line detailing, drawn on a notebook-page style background.`
+};
+
 export async function POST(req) {
   const body = await req.json();
   const { image, type } = body;
@@ -11,7 +20,7 @@ export async function POST(req) {
     return NextResponse.json({ error: "No image provided" }, { status: 400 });
   }
 
-  console.log(`Transforming ${type} photo... (Demo Mode: ${DEMO_MODE})`);
+  console.log(`Transforming with ${type} style... (Demo Mode: ${DEMO_MODE})`);
 
   if (DEMO_MODE) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -25,7 +34,6 @@ export async function POST(req) {
   try {
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     
-    // Use Gemini 2.5 Flash Image - supports image input AND output
     const model = genAI.getGenerativeModel({ 
       model: "gemini-2.5-flash-image",
       generationConfig: {
@@ -33,21 +41,12 @@ export async function POST(req) {
       }
     });
 
-    // Extract base64 data from data URL
     const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
     
-    const transformPrompt = `Transform this photo into a detailed graphite pencil sketch. 
-    
-Requirements:
-- Soft shading and clean lines
-- Ultra-realistic pencil texture
-- Professional hand-drawn portrait style
-- Preserve all facial features and details accurately
-- Masterpiece quality
+    // Select prompt based on type
+    const transformPrompt = PROMPTS[type] || PROMPTS.pencil;
 
-Generate the pencil sketch image now.`;
-
-    console.log("Sending to Gemini 2.5 Flash Image...");
+    console.log(`Using ${type} prompt...`);
     
     const result = await model.generateContent([
       {
@@ -62,7 +61,6 @@ Generate the pencil sketch image now.`;
     const response = result.response;
     console.log("Got response from Gemini");
     
-    // Extract generated image
     let generatedImage = null;
     
     if (response.candidates && response.candidates[0]) {
